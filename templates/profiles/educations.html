@@ -22,7 +22,7 @@
                         <strong>{{ edu.degree }}</strong> — {{ edu.school }}<br>
                         <span class="small text-muted mono">{{ edu.start_date }} — {{ edu.end_date|default:"en cours" }}</span>
                     </div>
-                    <a href="{% url 'profiles:delete_education' edu.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                    <form method="post" action="{% url 'profiles:delete_education' edu.pk %}" class="m-0">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button></form>
                 </li>
                 {% empty %}
                 <li class="list-group-item text-muted">Aucune formation pour le moment.</li>

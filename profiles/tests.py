@@ -61,6 +61,27 @@ class ProfilesTests(TestCase):
         self.assertContains(response, "Ton profil")
         self.assertContains(response, "Professional score")
 
+    def test_delete_requires_post(self):
+        skill = Skill.objects.create(profile=self.profile, name="Django")
+        response = self.client.get(reverse('profiles:delete_skill', kwargs={'pk': skill.pk}))
+        self.assertEqual(response.status_code, 405)
+        self.assertTrue(self.profile.skills.filter(pk=skill.pk).exists())
+
+    def test_about_page(self):
+        self.client.logout()
+        response = self.client.get(reverse('about'))
+        self.assertRedirects(response, reverse('home') + '#a-propos', status_code=301, fetch_redirect_response=False)
+        response = self.client.get(reverse('home'))
+        self.assertContains(response, 'id="a-propos"')
+        self.assertContains(response, "Le créateur")
+        self.assertContains(response, "develvis76@gmail.com")
+
+    def test_home_page(self):
+        self.client.logout()
+        response = self.client.get(reverse('home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Créer mon CV")
+
     def test_edit_profile_view(self):
         response = self.client.post(reverse('profiles:edit_profile'), {
             'full_name': 'Elvis Sebgo',

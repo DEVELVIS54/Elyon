@@ -27,6 +27,7 @@
         </button>
             <div class="collapse navbar-collapse" id="navMain">
                 <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'home' %}#a-propos">À propos</a></li>
                     {% if user.is_authenticated %}
                     <li class="nav-item"><a class="nav-link" href="{% url 'profiles:dashboard' %}">Dashboard</a></li>
                     <li class="nav-item">
@@ -58,8 +59,29 @@
     </main>
 
     <footer class="footer-elyon py-4 mt-5">
-        <div class="container text-center small">
-            &copy; {% now "Y" %} EasyCV — Ton CV professionnel, généré par l'IA.
+        <div class="container small">
+            <div class="row g-3 align-items-start">
+                <div class="col-md-4">
+                    <div class="fw-bold text-white">EasyCV</div>
+                    <div>Ton CV professionnel, généré par l'IA.</div>
+                    <a href="{% url 'home' %}#a-propos">À propos</a>
+                </div>
+                <div class="col-md-4">
+                    <div class="fw-bold text-white">SEBGO Tou-Wendinda Jean Kevin Elvis</div>
+                    <div>Développeur Full-Stack Web/Mobile</div>
+                    <div>Ouagadougou, Burkina Faso</div>
+                </div>
+                <div class="col-md-4">
+                    <ul class="list-unstyled mb-0">
+                        <li><i class="bi bi-envelope me-2"></i><a href="mailto:develvis76@gmail.com">develvis76@gmail.com</a></li>
+                        <li><i class="bi bi-telephone me-2"></i><a href="tel:+22654791468">+226 54 79 14 68</a></li>
+                        <li><i class="bi bi-github me-2"></i><a href="https://github.com/DEVELVIS54" target="_blank" rel="noopener">github.com/DEVELVIS54</a></li>
+                        <li><i class="bi bi-linkedin me-2"></i><a href="https://www.linkedin.com/in/elvis-sebgo-19164b422" target="_blank" rel="noopener">linkedin.com/in/elvis-sebgo-19164b422</a></li>
+                        <li><i class="bi bi-globe me-2"></i><a href="https://develvis54.github.io/portfolio_final" target="_blank" rel="noopener">develvis54.github.io/portfolio_final</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="text-center mt-3 pt-3" style="border-top: 1px solid #2c2c2c;">&copy; {% now "Y" %} EasyCV</div>
         </div>
     </footer>
 

@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-elyon}
+      POSTGRES_USER: ${POSTGRES_USER:-elyon}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-elyon}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DEBUG: "False"
+      ALLOWED_HOSTS: localhost,127.0.0.1,0.0.0.0
+      CSRF_TRUSTED_ORIGINS: http://localhost:8000,http://127.0.0.1:8000
+      SERVE_MEDIA: "True"
+      # Durcissement HTTPS : laisser False en local (HTTP), passer à True derrière un reverse-proxy TLS
+      COOKIE_SECURE: "False"
+      SSL_REDIRECT: "False"
+      POSTGRES_DB: ${POSTGRES_DB:-elyon}
+      POSTGRES_USER: ${POSTGRES_USER:-elyon}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-elyon}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+    ports:
+      - "8000:8000"
+    volumes:
+      - media_data:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  media_data:

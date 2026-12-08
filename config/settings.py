@@ -10,15 +10,33 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / '.env')
 
+def _env_bool(name, default='False'):
+    return os.environ.get(name, default).strip().lower() in ('1', 'true', 'yes', 'on')
+
+
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get(
-    'SECRET_KEY',
-    'django-insecure-CHANGE-ME-IN-PRODUCTION-please-set-a-real-secret-key'
-)
+_INSECURE_SECRET = 'django-insecure-CHANGE-ME-IN-PRODUCTION-please-set-a-real-secret-key'
+SECRET_KEY = os.environ.get('SECRET_KEY', _INSECURE_SECRET)
 
 DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+# En production (DEBUG=False), refuse de démarrer avec une clé par défaut ou trop courte.
+if not DEBUG and (SECRET_KEY == _INSECURE_SECRET or len(SECRET_KEY) < 32):
+    raise RuntimeError(
+        "SECRET_KEY non sécurisée : définis une vraie clé (>= 32 caractères) "
+        "dans le fichier .env avant de passer en production (DEBUG=False)."
+    )
+
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',') if h.strip()]
+
+CSRF_TRUSTED_ORIGINS = [
+    o.strip() for o in os.environ.get(
+        'CSRF_TRUSTED_ORIGINS', 'http://localhost:8000,http://127.0.0.1:8000'
+    ).split(',') if o.strip()
+]
+
+# Sert les fichiers media via Django même quand DEBUG=False (utile en Docker local)
+SERVE_MEDIA = os.environ.get('SERVE_MEDIA', 'False') == 'True'
 
 
 # Application definition
@@ -41,6 +59,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -71,12 +90,26 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 # Database
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+# PostgreSQL si POSTGRES_DB est défini (Docker / production), sinon SQLite (dev local)
+if os.environ.get('POSTGRES_DB'):
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.environ['POSTGRES_DB'],
+            'USER': os.environ.get('POSTGRES_USER', 'postgres'),
+            'PASSWORD': os.environ.get('POSTGRES_PASSWORD', ''),
+            'HOST': os.environ.get('POSTGRES_HOST', 'db'),
+            'PORT': os.environ.get('POSTGRES_PORT', '5432'),
+            'CONN_MAX_AGE': 60,
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 # Password validation
@@ -103,10 +136,68 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {
+        'BACKEND': (
+            'django.contrib.staticfiles.storage.StaticFilesStorage' if DEBUG
+            else 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+        ),
+    },
+}
+
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+# Limite de taille des requêtes / uploads (anti-abus mémoire et gros fichiers)
+DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024   # 5 Mo
+FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024   # 5 Mo
+
+
+# Cache (table en base, partagée entre les workers gunicorn) — sert aussi
+# aux limiteurs de débit (anti brute-force login, quota IA).
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'easycv_cache',
+    }
+}
+
+
+# Durcissement sécurité. Les options liées à HTTPS sont pilotées par des
+# variables d'env pour rester désactivées en dev local et actives en prod.
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SESSION_COOKIE_SECURE = _env_bool('COOKIE_SECURE')
+CSRF_COOKIE_SECURE = _env_bool('COOKIE_SECURE')
+SECURE_SSL_REDIRECT = _env_bool('SSL_REDIRECT')
+SESSION_COOKIE_HTTPONLY = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'SAMEORIGIN'
+if _env_bool('SSL_REDIRECT'):
+    SECURE_HSTS_SECONDS = 31536000          # 1 an
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+
+
+# Journalisation (évènements de sécurité : lockouts, abus IA)
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'simple': {'format': '[{levelname}] {asctime} {name}: {message}', 'style': '{'},
+    },
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler', 'formatter': 'simple'},
+    },
+    'root': {'handlers': ['console'], 'level': 'INFO'},
+    'loggers': {
+        'accounts': {'handlers': ['console'], 'level': 'INFO', 'propagate': False},
+        'ai': {'handlers': ['console'], 'level': 'INFO', 'propagate': False},
+    },
+}
 
 
 # Auth redirects
@@ -119,5 +210,5 @@ LOGOUT_REDIRECT_URL = 'home'
 # EasyCV custom settings
 GROQ_API_KEY = os.environ.get('GROQ_API_KEY', '')
 GROQ_MODEL = os.environ.get('GROQ_MODEL', 'openai/gpt-oss-120b')
-GROQ_VISION_MODEL = os.environ.get('GROQ_VISION_MODEL', 'qwen/qwen3.6-27b')
+GROQ_VISION_MODEL = os.environ.get('GROQ_VISION_MODEL', 'qwen/qwen3.8-27b')
 SITE_DOMAIN = os.environ.get('SITE_DOMAIN', '127.0.0.1:8000')

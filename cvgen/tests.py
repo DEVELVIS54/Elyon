@@ -120,3 +120,54 @@ class CVGenTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.profile.refresh_from_db()
         self.assertIsNone(self.profile.cv_theme)
+
+
+class PresetTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='presets', password='password123')
+        self.client.login(username='presets', password='password123')
+        self.profile = self.user.profile
+        self.profile.full_name = "Tom & Jerry <Dev>"
+        self.profile.profession = "R&D"
+        self.profile.bio = "Ligne 1\nLigne 2 & co"
+        self.profile.save()
+        Experience.objects.create(
+            profile=self.profile, title="Dev", company="A&B", start_date=datetime.date(2020, 1, 1),
+            description="- Puce 1\n- Puce <2>\nTexte libre",
+        )
+        Skill.objects.create(profile=self.profile, name="Python", level=5)
+
+    def test_every_preset_renders(self):
+        from cvgen.presets import PRESETS
+        for key in PRESETS:
+            self.profile.cv_preset = key
+            pdf = build_cv_pdf(self.profile).getvalue()
+            self.assertTrue(pdf.startswith(b'%PDF'), key)
+
+    def test_select_preset_and_accent(self):
+        response = self.client.post(reverse('cvgen:select_preset', kwargs={'key': 'bandeau'}))
+        self.assertEqual(response.status_code, 302)
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.cv_preset, 'bandeau')
+
+        response = self.client.post(reverse('cvgen:set_accent'), {'color': '#DB2777'})
+        self.assertEqual(response.status_code, 302)
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.cv_accent, '#DB2777')
+
+        self.client.post(reverse('cvgen:set_accent'), {'color': '#123456'})
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.cv_accent, '#DB2777')
+
+    def test_unknown_preset_404(self):
+        response = self.client.post(reverse('cvgen:select_preset', kwargs={'key': 'nope'}))
+        self.assertEqual(response.status_code, 404)
+
+    def test_preview_can_be_framed_by_same_origin(self):
+        response = self.client.get(reverse('cvgen:preview'))
+        self.assertEqual(response['X-Frame-Options'], 'SAMEORIGIN')
+
+    def test_gallery_and_editor_pages(self):
+        for name in ['cvgen:choose_theme', 'profiles:dashboard', 'profiles:edit_profile', 'profiles:skills',
+                     'profiles:experiences', 'profiles:educations', 'profiles:social_links']:
+            self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)

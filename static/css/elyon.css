@@ -434,3 +434,69 @@ a.card-elyon:hover {
     white-space: pre-wrap;
     color: #7ee787;
 }
+
+/* ===== Aperçu miniature des modèles de CV (page « Choisir un thème ») ===== */
+.theme-thumb-sheet {
+    height: 150px;
+    overflow: hidden;
+    background: var(--elyon-cream);
+    padding: 14px 0 0;
+    display: flex;
+    justify-content: center;
+}
+.theme-thumb-sheet .sheet { width: 62%; flex: none; }
+
+.sheet {
+    --a: #13A89E;
+    --d: #1F2A37;
+    container-type: inline-size;
+    aspect-ratio: 210 / 297;
+    background: #fff;
+    border-radius: 2px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    overflow: hidden;
+    font-family: Helvetica, Arial, sans-serif;
+    color: #1F2328;
+    text-align: left;
+}
+.sheet.serif { font-family: 'Times New Roman', Times, serif; }
+.sheet .nm { display: block; font-weight: 700; font-size: 7.2cqw; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sheet .rl { display: block; font-size: 3.6cqw; color: var(--a); margin-top: 1cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sheet .ph { display: block; border-radius: 50%; background: #C9CED8 center / cover no-repeat; box-shadow: 0 0 0 1.2cqw var(--a); }
+.sheet .hd { display: block; width: 26%; height: 1.5cqw; background: var(--a); margin: 5cqw 0 2.6cqw; border-radius: 1cqw; }
+.sheet .ln { display: block; height: 1.3cqw; background: #E3E6EC; border-radius: 1cqw; margin-bottom: 1.8cqw; }
+.sheet .ln.w9 { width: 92%; } .sheet .ln.w7 { width: 72%; } .sheet .ln.w5 { width: 52%; } .sheet .ln.w3 { width: 34%; }
+.sheet .ln.strong { background: #9AA1AE; height: 1.6cqw; }
+.sheet .bar { display: block; height: 1.1cqw; border-radius: 1cqw; background: rgba(255, 255, 255, .22); margin: 1.2cqw 0 3cqw; }
+.sheet .bar i { display: block; height: 100%; border-radius: 1cqw; background: var(--a); }
+.sheet--sidebar { display: grid; grid-template-columns: 33% 1fr; }
+.sheet--sidebar .sd { background: var(--d); border-right: 1.1cqw solid var(--a); padding: 7cqw 5cqw; }
+.sheet--sidebar .sd .ph { width: 21cqw; height: 21cqw; margin: 0 auto 6cqw; }
+.sheet--sidebar .sd .ln { background: rgba(255, 255, 255, .28); }
+.sheet--sidebar .mn { padding: 8cqw 6cqw; min-width: 0; }
+.sheet--header-band .bd { display: flex; align-items: center; gap: 4cqw; background: var(--a); color: #fff; padding: 7cqw 8cqw; }
+.sheet--header-band .bd > div { min-width: 0; flex: 1; }
+.sheet--header-band .bd .rl { color: rgba(255, 255, 255, .85); }
+.sheet--header-band .bd .ph { width: 19cqw; height: 19cqw; flex: none; box-shadow: 0 0 0 1cqw #fff; }
+.sheet--header-band .bd .ln { background: rgba(255, 255, 255, .35); margin: 2.5cqw 0 0; }
+.sheet--header-band .bdy { padding: 2cqw 8cqw; }
+.sheet--single-column { border-top: 2.4cqw solid var(--a); }
+.sheet--single-column .hdr { display: flex; align-items: center; gap: 4cqw; margin: 8cqw 9cqw 0; padding-bottom: 5cqw; border-bottom: 1cqw solid var(--a); }
+.sheet--single-column .hdr > div { min-width: 0; flex: 1; }
+.sheet--single-column .hdr .ph { width: 17cqw; height: 17cqw; flex: none; }
+.sheet--single-column .bdy { padding: 0 9cqw; }
+.sheet--single-column .ln.meta { margin: 2.5cqw 0 0; }
+
+/* Pastilles de couleur d'accent du CV */
+.cv-swatch {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+.cv-swatch[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--elyon-primary);
+}

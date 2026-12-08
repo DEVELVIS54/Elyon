@@ -134,3 +134,37 @@ python manage.py runserver
 ```
 
 Rendez-vous sur [http://127.0.0.1:8000/](http://127.0.0.1:8000/) pour utiliser l'application, ou sur [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/) pour accéder à l'interface d'administration et gérer les thèmes de CV.
+
+---
+
+## 🐳 Démarrage avec Docker
+
+Prérequis : Docker Desktop lancé, et un fichier `.env` (copié depuis `.env.example`).
+
+```bash
+docker compose up -d --build
+```
+
+La stack contient :
+- **web** : Django servi par Gunicorn (3 workers), fichiers statiques servis par WhiteNoise, `DEBUG=False`.
+- **db** : PostgreSQL 16 (volume `postgres_data`).
+- Les uploads (photos, thèmes, PDF) sont persistés dans le volume `media_data`.
+
+Au démarrage, le conteneur applique les migrations, collecte les statiques et crée
+un superutilisateur si `DJANGO_SUPERUSER_USERNAME` et `DJANGO_SUPERUSER_PASSWORD`
+sont définis dans `.env`. Sinon :
+
+```bash
+docker compose exec web python manage.py createsuperuser
+```
+
+Commandes utiles :
+
+```bash
+docker compose logs -f web      # suivre les logs
+docker compose down             # arrêter
+docker compose down -v          # arrêter ET supprimer la base et les médias
+```
+
+L'application est accessible sur [http://localhost:8000/](http://localhost:8000/).
+Hors Docker (sans variable `POSTGRES_DB`), le projet continue d'utiliser SQLite.

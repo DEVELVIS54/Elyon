@@ -1,0 +1,51 @@
+{% comment %}
+Miniature HTML d'un CV. Paramètres : arch, accent, dark, name, role, photo (URL, optionnelle), serif (bool).
+{% endcomment %}
+<div class="sheet sheet--{{ arch|default:'sidebar' }}{% if serif %} serif{% endif %}" style="--a: {{ accent }}; --d: {{ dark }};" aria-hidden="true">
+    {% if arch == 'header-band' %}
+    <div class="bd">
+        <div>
+            <span class="nm">{{ name }}</span>
+            <span class="rl">{{ role }}</span>
+            <span class="ln w7"></span>
+        </div>
+        <span class="ph"{% if photo %} style="background-image:url('{{ photo }}')"{% endif %}></span>
+    </div>
+    <div class="bdy">
+        <span class="hd"></span><span class="ln w9"></span><span class="ln w7"></span>
+        <span class="hd"></span><span class="ln strong w5"></span><span class="ln w9"></span><span class="ln w7"></span><span class="ln strong w5"></span><span class="ln w9"></span>
+        <span class="hd"></span><span class="ln strong w3"></span><span class="ln w7"></span><span class="ln strong w5"></span><span class="ln w9"></span>
+        <span class="hd"></span><span class="ln w9"></span><span class="ln w5"></span>
+    </div>
+    {% elif arch == 'single-column' %}
+    <div class="hdr">
+        <div>
+            <span class="nm">{{ name }}</span>
+            <span class="rl">{{ role }}</span>
+            <span class="ln meta w7"></span>
+        </div>
+        <span class="ph"{% if photo %} style="background-image:url('{{ photo }}')"{% endif %}></span>
+    </div>
+    <div class="bdy">
+        <span class="hd"></span><span class="ln w9"></span><span class="ln w7"></span>
+        <span class="hd"></span><span class="ln strong w5"></span><span class="ln w9"></span><span class="ln w7"></span><span class="ln strong w5"></span><span class="ln w9"></span>
+        <span class="hd"></span><span class="ln strong w3"></span><span class="ln w7"></span><span class="ln strong w5"></span><span class="ln w9"></span>
+        <span class="hd"></span><span class="ln w9"></span><span class="ln w5"></span>
+    </div>
+    {% else %}
+    <div class="sd">
+        <span class="ph"{% if photo %} style="background-image:url('{{ photo }}')"{% endif %}></span>
+        <span class="hd"></span><span class="ln w9"></span><span class="ln w7"></span><span class="ln w9"></span>
+        <span class="hd"></span>
+        <span class="bar"><i style="width:90%"></i></span><span class="bar"><i style="width:70%"></i></span><span class="bar"><i style="width:80%"></i></span>
+    </div>
+    <div class="mn">
+        <span class="nm">{{ name }}</span>
+        <span class="rl">{{ role }}</span>
+        <span class="hd"></span><span class="ln w9"></span><span class="ln w7"></span>
+        <span class="hd"></span><span class="ln strong w5"></span><span class="ln w9"></span><span class="ln w7"></span><span class="ln strong w5"></span><span class="ln w9"></span>
+        <span class="hd"></span><span class="ln strong w3"></span><span class="ln w7"></span><span class="ln strong w5"></span><span class="ln w9"></span>
+        <span class="hd"></span><span class="ln w9"></span><span class="ln w5"></span>
+    </div>
+    {% endif %}
+</div>

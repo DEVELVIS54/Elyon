@@ -1,6 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_POST
+
+from cvgen.presets import design_summary
 
 from .forms import (EducationForm, ExperienceForm, ProfileForm,
                      SkillForm, SocialLinkForm)
@@ -8,9 +12,12 @@ from .models import Education, Experience, Profile, SocialLink, Skill
 
 
 def home(request):
-    if request.user.is_authenticated:
-        return redirect('profiles:dashboard')
     return render(request, 'home.html')
+
+
+def about(request):
+    """Ancienne page À propos : son contenu est maintenant sur l'accueil."""
+    return redirect(reverse('home') + '#a-propos', permanent=True)
 
 
 @login_required
@@ -35,6 +42,7 @@ def dashboard(request):
         'profile': profile,
         'score': profile.professional_score,
         'missing_items': profile.missing_items,
+        'design': design_summary(profile),
     }
     return render(request, 'profiles/dashboard.html', context)
 
@@ -74,6 +82,7 @@ def manage_social_links(request):
 
 
 @login_required
+@require_POST
 def delete_social_link(request, pk):
     link = get_object_or_404(SocialLink, pk=pk, profile=request.user.profile)
     link.delete()
@@ -102,6 +111,7 @@ def manage_skills(request):
 
 
 @login_required
+@require_POST
 def delete_skill(request, pk):
     skill = get_object_or_404(Skill, pk=pk, profile=request.user.profile)
     skill.delete()
@@ -130,6 +140,7 @@ def manage_experiences(request):
 
 
 @login_required
+@require_POST
 def delete_experience(request, pk):
     exp = get_object_or_404(Experience, pk=pk, profile=request.user.profile)
     exp.delete()
@@ -158,6 +169,7 @@ def manage_educations(request):
 
 
 @login_required
+@require_POST
 def delete_education(request, pk):
     edu = get_object_or_404(Education, pk=pk, profile=request.user.profile)
     edu.delete()

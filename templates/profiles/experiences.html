@@ -22,7 +22,7 @@
                         <strong>{{ exp.title }}</strong> — {{ exp.company }}<br>
                         <span class="small text-muted mono">{{ exp.start_date }} — {% if exp.is_current %}Présent{% else %}{{ exp.end_date|default:"" }}{% endif %}</span>
                     </div>
-                    <a href="{% url 'profiles:delete_experience' exp.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                    <form method="post" action="{% url 'profiles:delete_experience' exp.pk %}" class="m-0">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button></form>
                 </li>
                 {% empty %}
                 <li class="list-group-item text-muted">Aucune expérience pour le moment.</li>

@@ -32,6 +32,11 @@ class Profile(models.Model):
         'cvgen.CVTheme', on_delete=models.SET_NULL, blank=True, null=True, related_name='profiles'
     )
 
+    # Modèle intégré choisi dans la galerie (utilisé si aucun thème IA n'est choisi)
+    cv_preset = models.CharField(max_length=30, blank=True, default='')
+    # Couleur d'accent personnalisée (vide = couleur du modèle)
+    cv_accent = models.CharField(max_length=7, blank=True, default='')
+
     # Plan / SaaS
     plan = models.CharField(max_length=10, choices=PLAN_CHOICES, default='free')
 

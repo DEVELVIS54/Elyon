@@ -19,7 +19,7 @@
                 {% for link in links %}
                 <li class="list-group-item d-flex justify-content-between align-items-center">
                     <span><strong>{{ link.get_platform_display }}</strong> — {{ link.url }}</span>
-                    <a href="{% url 'profiles:delete_social_link' link.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                    <form method="post" action="{% url 'profiles:delete_social_link' link.pk %}" class="m-0">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button></form>
                 </li>
                 {% empty %}
                 <li class="list-group-item text-muted">Aucun lien pour le moment.</li>

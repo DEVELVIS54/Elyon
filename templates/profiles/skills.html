@@ -21,7 +21,7 @@
                 {% for skill in skills %}
                 <li class="list-group-item d-flex justify-content-between align-items-center">
                     <span>{{ skill.name }} — Niveau {{ skill.level }}/5</span>
-                    <a href="{% url 'profiles:delete_skill' skill.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                    <form method="post" action="{% url 'profiles:delete_skill' skill.pk %}" class="m-0">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button></form>
                 </li>
                 {% empty %}
                 <li class="list-group-item text-muted">Aucune compétence pour le moment.</li>
@@ -49,10 +49,19 @@
             body: JSON.stringify({})
         });
         const data = await res.json();
+        out.textContent = '';
         if (data.ok) {
-            out.innerHTML = data.result.map(s => `<span class="badge-tech">${s}</span>`).join(' ');
+            data.result.forEach((s) => {
+                const badge = document.createElement('span');
+                badge.className = 'badge-tech me-1';
+                badge.textContent = s;
+                out.appendChild(badge);
+            });
         } else {
-            out.innerHTML = `<span class="text-danger">${data.error}</span>`;
+            const err = document.createElement('span');
+            err.className = 'text-danger';
+            err.textContent = data.error;
+            out.appendChild(err);
         }
     });
 </script>

@@ -5,7 +5,11 @@
         <div class="eyebrow">Généré par IA · Prêt en quelques minutes</div>
         <h1 class="display-5">Ton CV professionnel, généré par l'IA</h1>
         <p class="lead">Renseigne tes informations, choisis un thème. EasyCV génère un CV soigné et professionnel, prêt à envoyer.</p>
+        {% if user.is_authenticated %}
+        <a href="{% url 'profiles:dashboard' %}" class="btn btn-elyon-primary btn-lg">Aller à mon dashboard</a>
+        {% else %}
         <a href="{% url 'accounts:register' %}" class="btn btn-elyon-primary btn-lg">Créer mon CV gratuitement</a>
+        {% endif %}
 
         <div class="hero-elyon-meta">
             <div><span class="mono">IA</span><small>Rédaction &amp; mise en page</small></div>
@@ -47,9 +51,51 @@
     </div>
 </div>
 
+<section id="a-propos" class="mb-5" style="scroll-margin-top: 1rem;">
+    <div class="text-center mb-4">
+        <span class="section-eyebrow">À propos</span>
+        <h2 class="text-uppercase mt-1">Un CV professionnel à la portée de tous</h2>
+        <p class="mx-auto mt-2" style="max-width: 680px; color:var(--elyon-ink-soft);">
+            Trop de bons profils passent inaperçus à cause d'un CV mal présenté. EasyCV permet à chacun,
+            étudiant, jeune diplômé, freelance ou professionnel confirmé, de créer un CV clair et soigné
+            en quelques minutes, sans logiciel de mise en page.
+        </p>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card-elyon p-4 h-100">
+                <span class="card-label">Nos engagements</span>
+                <h5 class="text-uppercase mb-3">Ce qui compte pour nous</h5>
+                <ul class="mb-0" style="color:var(--elyon-ink-soft);">
+                    <li class="mb-2"><strong style="color:#1a1a1a;">Gratuit</strong> : créer et télécharger son CV ne coûte rien.</li>
+                    <li class="mb-2"><strong style="color:#1a1a1a;">Tes données t'appartiennent</strong> : ton CV n'est visible que par toi, aucune page publique n'est créée.</li>
+                    <li class="mb-2"><strong style="color:#1a1a1a;">L'IA t'assiste, tu décides</strong> : les textes proposés par l'IA sont des suggestions que tu relis et modifies.</li>
+                    <li><strong style="color:#1a1a1a;">Un rendu professionnel</strong> : des mises en page sobres, lisibles par les recruteurs.</li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card-elyon card-accent p-4 h-100">
+                <span class="card-label">Le créateur</span>
+                <h5 class="text-uppercase mb-1">SEBGO Tou-Wendinda Jean Kevin Elvis</h5>
+                <p class="mb-3">Développeur Full-Stack Web/Mobile · Ouagadougou, Burkina Faso</p>
+                <p class="mb-0">
+                    EasyCV est né d'un constat simple : rédiger et mettre en page un CV prend du temps, alors que
+                    l'essentiel devrait être le parcours de chacun. Le projet réunit développement web, intelligence
+                    artificielle et design pour rendre cet exercice rapide et accessible.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
 <div class="card-elyon card-accent p-5 text-center">
     <h3 class="text-uppercase mb-2">Prêt à générer ton CV ?</h3>
     <p class="mb-4">Gratuit, sans carte bancaire, en ligne en quelques minutes.</p>
+    {% if user.is_authenticated %}
+    <a href="{% url 'profiles:dashboard' %}" class="btn btn-elyon-primary">Aller à mon dashboard</a>
+    {% else %}
     <a href="{% url 'accounts:register' %}" class="btn btn-elyon-primary">Commencer maintenant</a>
+    {% endif %}
 </div>
 {% endblock %}

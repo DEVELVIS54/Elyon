@@ -5,7 +5,9 @@
             <span class="card-label">Inscription</span>
             <h3 class="mb-4">Crée ton compte EasyCV</h3>
             <form method="post" novalidate>
-                {% csrf_token %} {% for field in form %}
+                {% csrf_token %} {% if form.non_field_errors %}
+                <div class="alert alert-danger py-2">{% for error in form.non_field_errors %}<div class="small">{{ error }}</div>{% endfor %}</div>
+                {% endif %} {% for field in form %}
                 <div class="mb-3">
                     <label class="form-label">{{ field.label }}</label> {{ field }} {% if field.help_text %}
                     <div class="form-text">{{ field.help_text }}</div>{% endif %} {% for error in field.errors %}

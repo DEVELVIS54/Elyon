@@ -8,12 +8,59 @@
     <a href="{% url 'profiles:dashboard' %}" class="btn btn-link btn-sm">Retour au dashboard</a>
 </div>
 
-{% if not themes %}
-<div class="card-elyon p-4 text-center">
-    <span class="card-label">Catalogue</span>
-    <p class="text-muted mb-0">Aucun thème disponible pour l'instant. Ton CV utilisera la mise en page par défaut.</p>
+<div class="row g-4">
+    {% for p in presets %}
+    <div class="col-md-4">
+        <div class="theme-catalog-card{% if p.is_current %} selected{% endif %}">
+            <div class="theme-thumb-sheet">
+                {% include "cvgen/_sheet.html" with arch=p.arch accent=p.accent dark=p.dark serif=p.serif name=profile.full_name|default:user.username role=profile.profession photo=photo_url %}
+            </div>
+            <div class="p-3">
+                <span class="card-label">Modèle intégré</span>
+                <h6 class="mb-1">{{ p.name }}</h6>
+                <p class="small text-muted mb-3">{{ p.description }}</p>
+                <form method="post" action="{% url 'cvgen:select_preset' p.key %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{% url 'cvgen:choose_theme' %}"> {% if p.is_current %}
+                    <button class="btn btn-outline-dark btn-sm w-100" disabled>Thème actif</button> {% else %}
+                    <button class="btn btn-elyon-primary btn-sm w-100" type="submit">Choisir ce thème</button> {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
 </div>
-{% else %}
+
+{% if not current.is_theme %}
+<div class="card-elyon p-4 mt-4">
+    <span class="card-label">Couleur</span>
+    <h6 class="mb-3">Couleur d'accent du CV</h6>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        {% for c in swatches %}
+        <form method="post" action="{% url 'cvgen:set_accent' %}" class="m-0">
+            {% csrf_token %}
+            <input type="hidden" name="color" value="{{ c }}">
+            <input type="hidden" name="next" value="{% url 'cvgen:choose_theme' %}">
+            <button class="cv-swatch" type="submit" style="background: {{ c }}" aria-label="Couleur {{ c }}" aria-pressed="{% if current.accent == c %}true{% else %}false{% endif %}"></button>
+        </form>
+        {% endfor %}
+        {% if current.custom_accent %}
+        <form method="post" action="{% url 'cvgen:set_accent' %}" class="m-0">
+            {% csrf_token %}
+            <input type="hidden" name="color" value="">
+            <input type="hidden" name="next" value="{% url 'cvgen:choose_theme' %}">
+            <button class="btn btn-link btn-sm" type="submit">Couleur d'origine du modèle</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% if themes %}
+<div class="mt-5 mb-3">
+    <span class="section-eyebrow">Catalogue</span>
+    <h5 class="mb-0 mt-1">Thèmes importés</h5>
+</div>
 <div class="row g-4">
     {% for theme in themes %}
     <div class="col-md-4">
@@ -39,6 +86,6 @@
 {% if current_theme_id %}
 <form method="post" action="{% url 'cvgen:clear_theme' %}" class="mt-4">
     {% csrf_token %}
-    <button class="btn btn-link btn-sm" type="submit">Revenir à la mise en page par défaut</button>
+    <button class="btn btn-link btn-sm" type="submit">Revenir aux modèles intégrés</button>
 </form>
 {% endif %} {% endif %} {% endblock %}

@@ -90,8 +90,8 @@
     <span class="card-label">Export</span>
     <h6>Ton CV</h6>
     <p class="small text-muted">
-        Génère ton CV PDF à partir de tes informations EasyCV. {% if profile.cv_theme %} Thème actif : <strong>{{ profile.cv_theme.name }}</strong>. {% else %}
-        <a href="{% url 'cvgen:choose_theme' %}">Choisir un thème</a> pour personnaliser la mise en page. {% endif %}
+        Génère ton CV PDF à partir de tes informations EasyCV. Thème actif : <strong>{{ design.name }}</strong>.
+        <a href="{% url 'cvgen:choose_theme' %}">Changer de thème ou de couleur</a>.
     </p>
     <div class="d-flex gap-2 flex-wrap">
         <form method="post" action="{% url 'cvgen:generate' %}">
@@ -145,7 +145,11 @@
                 })
             });
             const data = await res.json();
-            out.innerHTML = data.ok ? `<div class="alert alert-light border">${data.result}</div>` : `<div class="text-danger">${data.error}</div>`;
+            const box = document.createElement('div');
+            box.className = data.ok ? 'alert alert-light border' : 'text-danger';
+            box.style.whiteSpace = 'pre-wrap';
+            box.textContent = data.ok ? data.result : data.error;
+            out.replaceChildren(box);
         } catch (e) {
             out.innerHTML = '<div class="text-danger">Erreur de connexion à l\'assistant.</div>';
         }
