@@ -104,3 +104,13 @@ build Render simulé (`build.sh`) et démarrage de gunicorn avec test des pages.
 `render.yaml` contient `autoDeployTrigger: checksPass` : Render ne déploie un commit que si
 ce workflow est vert. Un push qui casse les tests ne part donc jamais en ligne.
 Résultats : onglet **Actions** du dépôt GitHub. Aucun secret GitHub n'est nécessaire.
+
+## Site en ligne et réveil automatique
+
+- Adresse publique : https://easy-cv-wcvo.onrender.com (base Neon `easy-cv-frankfurt`, région Frankfurt).
+- `.github/workflows/keep-alive.yml` visite `/healthz/` toutes les 10 minutes, du lundi au vendredi,
+  de 7 h à 20 h (UTC). Le site reste éveillé aux heures de recrutement et dort le reste du temps,
+  ce qui garde de la marge sur les 750 h gratuites par mois du compte Render.
+- GitHub peut retarder un peu ces pings, et met la tâche en pause après 60 jours sans commit :
+  onglet **Actions** > **Keep-alive** > **Enable workflow** pour la relancer.
+- Lancer un ping à la main : onglet **Actions** > **Keep-alive** > **Run workflow**.
