@@ -12,4 +12,5 @@ media/
 .DS_Store
 .idea/
 .vscode/
-.env.example
+
+# .env.example reste suivi (modèle sans valeurs)
